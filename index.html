@@ -70,8 +70,9 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled{opacity:.55}
 details summary{cursor:pointer;font-weight:700;color:var(--red);min-height:44px;display:flex;align-items:center}
 .sample{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 /* revelação */
-#reveal{min-height:100vh;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px}
-#reveal .gift{width:min(300px,70vw);height:auto;cursor:pointer}
+.screen{min-height:100vh;min-height:100dvh;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px}
+.screen .gift{width:min(300px,70vw);height:auto;cursor:pointer}.screen .gift.sm{width:120px;cursor:default;margin-bottom:12px}
+#ver .codebox{width:100%;margin:22px auto 10px}
 #lid{transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-origin:100px 84px}
 .open #lid{transform:translate(0,-70px) rotate(-14deg)}
 .res{max-width:480px;width:100%;background:#fff;color:#2a1217;border-radius:20px;padding:26px 22px;margin-top:-10px;box-shadow:0 20px 50px rgba(0,0,0,.25);opacity:0;transform:translateY(30px) scale(.96);transition:.6s .45s;pointer-events:none}
@@ -115,12 +116,8 @@ dialog::backdrop{background:rgba(30,5,10,.55)}
 <div id="app">
  <header class="band top"><div class="in">
   <div><h1>Amigo Oculto</h1>
-  <p>Recebeste um código por WhatsApp? Escreve-o aqui para descobrires quem tiraste.</p>
-  <form id="codeF" class="codebox">
-   <input id="codeIn" placeholder="Ex.: K7QM-2XPA-R5" aria-label="Código secreto" autocomplete="off" autocapitalize="characters" spellcheck="false">
-   <button class="gold" type="submit">Ver o meu amigo</button>
-  </form>
-  <p id="codeErr" class="cerr" hidden>Código inválido. Confirma que o escreveste bem.</p></div>
+  <p>Junta os participantes, sorteia e envia a cada um, por WhatsApp, o seu código secreto. Nem o organizador fica a saber os pares.</p>
+  <p style="font-size:14px"><a href="#ver" style="color:#fff;font-weight:700">Recebeste um código? Vê aqui o teu amigo</a></p></div>
   <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#giftS"/></svg>
  </div></header>
 
@@ -188,11 +185,22 @@ dialog::backdrop{background:rgba(30,5,10,.55)}
    </div>
   </section>
 
-  <p class="hint" style="margin-top:28px">Organizador: sorteia aqui e envia a cada participante o seu código. Tudo fica só neste browser; nada é enviado para servidores.</p>
+  <p class="hint" style="margin-top:28px">Tudo fica só neste browser; nada é enviado para servidores.</p>
  </main>
 </div>
 
-<div id="reveal" hidden>
+<div id="ver" class="screen" hidden>
+ <svg class="gift sm" viewBox="0 0 200 200" aria-hidden="true"><use href="#giftS"/></svg>
+ <h1>Descobre o teu amigo oculto</h1>
+ <p style="max-width:36ch;opacity:.9;margin:10px auto 0">Escreve o código secreto que recebeste por WhatsApp.</p>
+ <form id="codeF" class="codebox">
+  <input id="codeIn" placeholder="Ex.: K7QM-2XPA-R5" aria-label="Código secreto" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button class="gold" type="submit">Ver o meu amigo</button>
+ </form>
+ <p id="codeErr" class="cerr" hidden>Código inválido. Confirma que o escreveste bem.</p>
+</div>
+
+<div id="reveal" class="screen" hidden>
  <p class="hello" id="rvHello"></p>
  <svg class="gift" id="giftBtn" viewBox="0 -60 200 260" role="button" tabindex="0" aria-label="Abrir presente">
   <use href="#giftS"/>
@@ -204,7 +212,7 @@ dialog::backdrop{background:rgba(30,5,10,.55)}
   <div class="big" id="rvName"></div>
   <p style="font-size:14px;color:#7a5a61;margin:18px 0 0">Guarda segredo até ao dia da troca.</p>
  </div>
- <button type="button" class="lnk" id="back" style="color:#fff;margin-top:22px">Voltar</button>
+ <button type="button" class="lnk" id="back" style="color:#fff;margin-top:22px">Ver outro código</button>
 </div>
 
 <dialog id="dlg"><form method="dialog">
@@ -265,7 +273,7 @@ const fmtKz=v=>v?Number(v).toLocaleString('pt-PT')+' Kz':'';
 const base=()=>BASE||(location.origin+location.pathname);
 function ask(txt,cb){const d=$('#dlg');if(!d.showModal){cb();return}$('#dlgTxt').textContent=txt;d.returnValue='';d.showModal();d.onclose=()=>{if(d.returnValue==='ok')cb()}}
 function msgFor(p){const code=S.draw.codes[p.id],e=S.ev;
- let t=`🎁 Olá ${p.nome}! O sorteio do *${e.nome||'Amigo Oculto'}* já foi feito.\n\nO teu código secreto (não o partilhes):\n*${code}*\n\nEscreve-o em ${base()} para descobrires quem tiraste.`;
+ let t=`🎁 Olá ${p.nome}! O sorteio do *${e.nome||'Amigo Oculto'}* já foi feito.\n\nO teu código secreto (não o partilhes):\n*${code}*\n\nAbre ${base()}#ver e escreve o código para descobrires quem tiraste.`;
  if(e.data)t+=`\n\n📅 ${fmtData(e.data)}`;if(e.valor)t+=`\n💰 Prenda até ${fmtKz(e.valor)}`;if(e.msg)t+=`\n📝 ${e.msg}`;
  return t}
 
@@ -333,17 +341,19 @@ $('#slist').addEventListener('click',e=>{const t=e.target.closest('[data-sent],[
 $('#codeF').addEventListener('submit',e=>{e.preventDefault();const n=decode($('#codeIn').value);$('#codeErr').hidden=!!n;if(n)showReveal(n)});
 
 /* revelação */
+function show(id){for(const x of ['#app','#ver','#reveal'])$(x).hidden=x!==id;window.scrollTo(0,0)}
 function showReveal(name){
- $('#app').hidden=true;const R=$('#reveal');R.hidden=false;R.classList.remove('open');window.scrollTo(0,0);
+ show('#reveal');const R=$('#reveal');R.hidden=false;R.classList.remove('open');window.scrollTo(0,0);
  $('#rvHello').textContent='O teu amigo oculto está aqui dentro.';
  $('#rvName').textContent=name;document.title='O teu Amigo Oculto';$('#giftBtn').focus()}
-function hideReveal(){$('#reveal').hidden=true;$('#app').hidden=false;document.title='Amigo Oculto';$('#codeIn').value=''}
+function hideReveal(){$('#codeIn').value='';show('#ver');document.title='O teu Amigo Oculto';$('#codeIn').focus()}
 const openGift=()=>$('#reveal').classList.add('open');
 $('#giftBtn').addEventListener('click',openGift);$('#openBtn').addEventListener('click',openGift);
 $('#giftBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGift()}});
 $('#back').addEventListener('click',hideReveal);
 $('#codeIn').addEventListener('input',()=>{$('#codeErr').hidden=true});
-function route(){try{const c=new URLSearchParams(location.search).get('c');if(c){const n=decode(c);if(n){showReveal(n);return}}}catch(e){}}
+function route(){if(location.hash==='#ver'){show('#ver');document.title='O teu Amigo Oculto'}else{show('#app');document.title='Amigo Oculto'}}
+window.addEventListener('hashchange',route);
 renderAll();route();
 }
 </script>
